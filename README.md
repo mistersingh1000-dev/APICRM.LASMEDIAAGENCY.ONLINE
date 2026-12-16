@@ -1,4 +1,4 @@
-# LAS Media API CRM
+# API CRM - LAS Media Agency
 
 WhatsApp Cloud API CRM: users connect their own Meta WhatsApp number, import contacts, sync/create templates,
 send bulk campaigns, see delivery/read reports and reply to customers. Admin panel for users, plans and payments

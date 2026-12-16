@@ -1,7 +1,8 @@
 import Link from "next/link";
 import { asc, eq } from "drizzle-orm";
 import { db, plans } from "@/db";
-import { BRAND } from "@/lib/config";
+import { COMPANY } from "@/lib/config";
+import { Logo } from "@/components/logo";
 import { getUser } from "@/lib/auth";
 import { inr } from "@/components/ui";
 
@@ -34,7 +35,7 @@ export default async function Home() {
     <div className="bg-white">
       <header className="sticky top-0 z-10 border-b border-slate-100 bg-white/90 backdrop-blur">
         <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-4">
-          <Link href="/" className="text-xl font-bold text-emerald-700">{BRAND}</Link>
+          <Link href="/" aria-label="API CRM - LAS Media Agency"><Logo /></Link>
           <nav className="hidden gap-6 text-sm text-slate-600 md:flex">
             <a href="#features">Features</a><a href="#how">How it works</a><a href="#pricing">Pricing</a><a href="#faq">FAQ</a>
           </nav>
@@ -136,7 +137,7 @@ export default async function Home() {
 
       <footer className="border-t border-slate-200">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-4 py-8 text-sm text-slate-500">
-          <span>© {year} {BRAND}. All rights reserved.</span>
+          <span>© {year} {COMPANY}. API CRM - LAS Media Agency. All rights reserved.</span>
           <div className="flex gap-4">
             <Link href="/privacy">Privacy Policy</Link>
             <Link href="/terms">Terms</Link>

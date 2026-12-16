@@ -1,4 +1,4 @@
-import { BRAND } from "@/lib/config";
+import { BRAND, COMPANY } from "@/lib/config";
 
 export const metadata = { title: "Terms of Service" };
 
@@ -6,7 +6,7 @@ export default function Terms() {
   return (
     <>
       <h1>Terms of Service</h1>
-      <p>By using {BRAND} you agree to these terms.</p>
+      <p>{BRAND} is a product of {COMPANY}. By using {BRAND} you agree to these terms.</p>
       <h2>Use of WhatsApp</h2>
       <p>You must follow the WhatsApp Business Messaging Policy and Commerce Policy. Only message people who have given you permission (opt-in). We may suspend accounts that send spam or receive repeated complaints.</p>
       <h2>Meta charges</h2>

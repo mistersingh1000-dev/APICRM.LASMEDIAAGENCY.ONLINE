@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { BRAND } from "@/lib/config";
+import { Logo } from "@/components/logo";
 import { logout } from "@/app/(auth)/actions";
 import type { User } from "@/db";
 
@@ -17,8 +17,8 @@ export function Shell({
   return (
     <div className="flex min-h-screen">
       <aside className="hidden w-60 shrink-0 flex-col border-r border-slate-200 bg-white md:flex">
-        <Link href="/" className="px-5 py-5 text-lg font-bold text-emerald-700">
-          {BRAND}
+        <Link href="/" className="px-5 py-5">
+          <Logo size="sm" />
           {area === "admin" && <span className="ml-2 rounded bg-slate-900 px-1.5 py-0.5 text-[10px] text-white">ADMIN</span>}
         </Link>
         <nav className="flex-1 space-y-0.5 px-3">
@@ -43,7 +43,7 @@ export function Shell({
       </aside>
       <div className="flex min-w-0 flex-1 flex-col">
         <header className="flex items-center gap-3 overflow-x-auto border-b border-slate-200 bg-white px-4 py-3 md:hidden">
-          <span className="font-bold text-emerald-700">{BRAND}</span>
+          <Logo size="sm" showCompany={false} />
           {nav.map((n) => (
             <Link key={n.href} href={n.href} className="whitespace-nowrap text-sm text-slate-600">{n.label}</Link>
           ))}

@@ -1,4 +1,4 @@
-import { BRAND } from "@/lib/config";
+import { BRAND, COMPANY } from "@/lib/config";
 
 export const metadata = { title: "Privacy Policy" };
 
@@ -7,7 +7,7 @@ export default function Privacy() {
   return (
     <>
       <h1>Privacy Policy</h1>
-      <p>This policy explains how {BRAND} (&quot;we&quot;) collects and uses information when you use our WhatsApp messaging dashboard.</p>
+      <p>This policy explains how {BRAND}, a product of {COMPANY} (&quot;we&quot;), collects and uses information when you use our WhatsApp messaging dashboard.</p>
       <h2>Information we collect</h2>
       <p>Account details (name, email, phone), the WhatsApp Business API credentials you connect, contacts you upload, message templates, and message delivery data received from Meta.</p>
       <h2>How we use it</h2>
