@@ -384,6 +384,10 @@ export async function replyMessage(form: FormData) {
     await db.insert(messages).values({
       userId: user.id, phone: phone!, direction: "out", status: "sent", body: text, wamid: res.messages?.[0]?.id ?? null,
     });
+    // A human replied: pause the bot/AI for this chat for 60 minutes.
+    await db.update(contacts)
+      .set({ lastOutboundAt: new Date(), botPausedUntil: new Date(Date.now() + 60 * 60 * 1000) })
+      .where(and(eq(contacts.userId, user.id), eq(contacts.phone, phone!)));
   } catch (e) {
     redirect(`${path}&error=${encodeURIComponent((e as Error).message)}`);
   }

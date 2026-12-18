@@ -5,6 +5,7 @@ import { eq } from "drizzle-orm";
 import { db, users, plans } from "@/db";
 import { requireAdmin } from "@/lib/auth";
 import { activatePlan } from "@/lib/billing";
+import { SAMPLE_PLANS } from "@/lib/sample-plans";
 
 const back = (path: string, key: "ok" | "error", msg: string): never =>
   redirect(`${path}?${key}=${encodeURIComponent(msg)}`);
@@ -62,4 +63,14 @@ export async function setRole(form: FormData) {
   if (id === admin.id) back("/admin/users", "error", "Apna role khud nahi badal sakte");
   await db.update(users).set({ role }).where(eq(users.id, id));
   back("/admin/users", "ok", "Role update ho gaya");
+}
+
+export async function seedSamplePlans() {
+  await requireAdmin();
+  const existing = await db.select({ id: plans.id }).from(plans).limit(1);
+  if (existing.length) back("/admin/plans", "error", "Plans pehle se hain, sample nahi jode");
+  await db.insert(plans).values(
+    SAMPLE_PLANS.map(({ id: _id, ...p }, i) => ({ ...p, active: true, sortOrder: i })),
+  );
+  back("/admin/plans", "ok", "Starter, Growth aur Pro plans add ho gaye. Price apne hisaab se badal lein.");
 }

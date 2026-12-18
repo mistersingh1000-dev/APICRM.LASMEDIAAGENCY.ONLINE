@@ -6,6 +6,7 @@ export const dynamic = "force-dynamic";
 const nav = [
   { href: "/admin", label: "Overview" },
   { href: "/admin/users", label: "Users" },
+  { href: "/admin/channels", label: "WhatsApp numbers" },
   { href: "/admin/plans", label: "Plans" },
   { href: "/admin/payments", label: "Payments" },
 ];

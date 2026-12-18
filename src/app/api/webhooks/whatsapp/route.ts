@@ -1,8 +1,9 @@
-import { NextResponse } from "next/server";
+import { NextResponse, after } from "next/server";
 import { createHmac, timingSafeEqual } from "crypto";
 import { eq, sql } from "drizzle-orm";
 import { db, channels, messages, contacts, templates } from "@/db";
 import { decrypt } from "@/lib/crypto";
+import { handleInbound } from "@/lib/bot";
 
 // Meta verification handshake
 export async function GET(req: Request) {
@@ -76,20 +77,29 @@ export async function POST(req: Request) {
           m.text?.body ?? m.button?.text ?? m.interactive?.button_reply?.title ?? m.interactive?.list_reply?.title ?? `[${m.type}]`;
         const name = v.contacts?.find((c) => c.wa_id === m.from)?.profile?.name ?? "";
         const optOut = /^\s*(stop|unsubscribe)\s*$/i.test(text);
-        await db
+        const now = new Date();
+        const [up] = await db
           .insert(contacts)
-          .values({ userId: chan.userId, phone: m.from, name, optedOut: optOut })
+          .values({ userId: chan.userId, phone: m.from, name, optedOut: optOut, source: "whatsapp", lastInboundAt: now })
           .onConflictDoUpdate({
             target: [contacts.userId, contacts.phone],
             set: {
               name: sql`case when contacts.name = '' then excluded.name else contacts.name end`,
+              lastInboundAt: now,
               ...(optOut ? { optedOut: true } : {}),
             },
-          });
-        await db
+          })
+          .returning({ id: contacts.id, isNew: sql<boolean>`(xmax = 0)` });
+        const inserted = await db
           .insert(messages)
-          .values({ userId: chan.userId, phone: m.from, direction: "in", status: "received", wamid: m.id, body: text })
-          .onConflictDoNothing();
+          .values({ userId: chan.userId, contactId: up?.id ?? null, phone: m.from, direction: "in", status: "received", wamid: m.id, body: text })
+          .onConflictDoNothing()
+          .returning({ id: messages.id });
+        // Only new deliveries (Meta retries webhooks) trigger the chatbot / AI.
+        if (inserted.length && !optOut) {
+          const isNew = !!up?.isNew;
+          after(() => handleInbound(chan, m.from, text, isNew).catch((e) => console.error("bot failed", e)));
+        }
       }
     }
   }

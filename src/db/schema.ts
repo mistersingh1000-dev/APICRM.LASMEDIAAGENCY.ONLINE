@@ -59,8 +59,55 @@ export const contacts = pgTable("contacts", {
   phone: text("phone").notNull(), // digits only, with country code
   tags: text("tags").array().notNull().default([]),
   optedOut: boolean("opted_out").notNull().default(false),
+  // Lead pipeline
+  stage: text("stage", { enum: ["new", "interested", "follow_up", "converted", "lost"] }).notNull().default("new"),
+  source: text("source").notNull().default("manual"), // manual | whatsapp | import | webhook | meta_ads ...
+  notes: text("notes").notNull().default(""),
+  score: integer("score").notNull().default(0),
+  followUpAt: timestamp("follow_up_at", { withTimezone: true }),
+  lastInboundAt: timestamp("last_inbound_at", { withTimezone: true }),
+  lastOutboundAt: timestamp("last_outbound_at", { withTimezone: true }),
+  autoFollowupSentAt: timestamp("auto_followup_sent_at", { withTimezone: true }),
+  botPausedUntil: timestamp("bot_paused_until", { withTimezone: true }),
   createdAt: createdAt(),
-}, (t) => [uniqueIndex("contacts_user_phone_idx").on(t.userId, t.phone)]);
+}, (t) => [
+  uniqueIndex("contacts_user_phone_idx").on(t.userId, t.phone),
+  index("contacts_user_stage_idx").on(t.userId, t.stage),
+]);
+
+/** Keyword chatbot rules. First matching active rule (by sortOrder) replies. */
+export const botRules = pgTable("bot_rules", {
+  id: id(),
+  userId: uuid("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
+  keywords: text("keywords").notNull(), // comma separated
+  matchType: text("match_type", { enum: ["contains", "exact"] }).notNull().default("contains"),
+  reply: text("reply").notNull(),
+  buttons: jsonb("buttons").$type<string[]>().notNull().default([]), // up to 3 quick-reply buttons
+  addTag: text("add_tag"),
+  setStage: text("set_stage"),
+  active: boolean("active").notNull().default(true),
+  sortOrder: integer("sort_order").notNull().default(0),
+  hits: integer("hits").notNull().default(0),
+  createdAt: createdAt(),
+}, (t) => [index("bot_rules_user_idx").on(t.userId)]);
+
+/** Per-user chatbot, AI and automation settings. */
+export const botSettings = pgTable("bot_settings", {
+  userId: uuid("user_id").primaryKey().references(() => users.id, { onDelete: "cascade" }),
+  botEnabled: boolean("bot_enabled").notNull().default(true),
+  welcomeEnabled: boolean("welcome_enabled").notNull().default(false),
+  welcomeText: text("welcome_text").notNull().default(""),
+  welcomeButtons: jsonb("welcome_buttons").$type<string[]>().notNull().default([]),
+  aiEnabled: boolean("ai_enabled").notNull().default(false),
+  businessInfo: text("business_info").notNull().default(""),
+  aiTone: text("ai_tone").notNull().default("friendly"),
+  aiHandoffText: text("ai_handoff_text").notNull().default(""),
+  followupEnabled: boolean("followup_enabled").notNull().default(false),
+  followupHours: integer("followup_hours").notNull().default(24),
+  followupTemplateId: uuid("followup_template_id").references(() => templates.id, { onDelete: "set null" }),
+  leadKey: text("lead_key"),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+}, (t) => [uniqueIndex("bot_settings_lead_key_idx").on(t.leadKey)]);
 
 export const templates = pgTable("templates", {
   id: id(),
@@ -128,3 +175,6 @@ export type User = typeof users.$inferSelect;
 export type Plan = typeof plans.$inferSelect;
 export type Channel = typeof channels.$inferSelect;
 export type Template = typeof templates.$inferSelect;
+export type Contact = typeof contacts.$inferSelect;
+export type BotRule = typeof botRules.$inferSelect;
+export type BotSettings = typeof botSettings.$inferSelect;

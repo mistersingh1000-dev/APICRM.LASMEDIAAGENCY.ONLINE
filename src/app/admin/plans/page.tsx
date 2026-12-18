@@ -1,7 +1,7 @@
 import { asc } from "drizzle-orm";
 import { db, plans, type Plan } from "@/db";
 import { Card, PageHeader, Input, Textarea, Button, Flash, Badge, inr } from "@/components/ui";
-import { savePlan } from "../actions";
+import { savePlan, seedSamplePlans } from "../actions";
 
 function PlanForm({ p }: { p?: Plan }) {
   return (
@@ -30,6 +30,12 @@ export default async function AdminPlans(props: PageProps<"/admin/plans">) {
       <PageHeader title="Plans" desc="Website aur billing page par yahi plans dikhte hain" />
       <Flash error={sp.error} ok={sp.ok} />
       <div className="space-y-6">
+        {list.length === 0 && (
+          <Card title="Shuruaat karein">
+            <p className="mb-3 text-sm text-slate-600">Abhi koi plan nahi hai, isliye website par sample plans dikh rahe hain. Ek click mein wahi Starter, Growth aur Pro plans yahan add karein, phir price badal lein.</p>
+            <form action={seedSamplePlans}><Button>Sample plans add karein</Button></form>
+          </Card>
+        )}
         {list.map((p) => (
           <Card key={p.id} title={<>{p.name} · {inr(p.priceMonthly)}/mo {!p.active && <Badge tone="red">hidden</Badge>}</>}>
             <PlanForm p={p} />

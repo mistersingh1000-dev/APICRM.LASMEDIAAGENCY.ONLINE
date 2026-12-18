@@ -10,6 +10,9 @@ const nav = [
   { href: "/app/templates", label: "Templates" },
   { href: "/app/campaigns", label: "Campaigns" },
   { href: "/app/inbox", label: "Inbox" },
+  { href: "/app/leads", label: "Leads" },
+  { href: "/app/chatbot", label: "Chatbot" },
+  { href: "/app/automation", label: "AI & Automation" },
   { href: "/app/billing", label: "Plan & Billing" },
 ];
 
